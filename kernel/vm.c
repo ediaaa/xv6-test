@@ -507,7 +507,7 @@ copyinstr(pagetable_t pagetable, char *dst, uint64 srcva, uint64 max)
   return copyin_new(pagetable, dst, srcva, max);
 }
 
-int kama_pgtbprint(pagetable_t pagetable, int depth)
+int kama_pgtblprint(pagetable_t pagetable, int depth)
 {
   for(int i = 0;i < 512;i++)
   {
@@ -525,7 +525,7 @@ int kama_pgtbprint(pagetable_t pagetable, int depth)
       if((pte & (PTE_R | PTE_W | PTE_X)) == 0)
       {
         uint64 child = PTE2PA(pte);
-        kama_pgtbprint((pagetable_t)child, depth + 1);
+        kama_pgtblprint((pagetable_t)child, depth + 1);
       }
     }
   }
@@ -535,7 +535,7 @@ int kama_pgtbprint(pagetable_t pagetable, int depth)
 int kama_vmprint(pagetable_t pagetable)
 {
   printf("page table %p\n", pagetable);
-  return kama_pgtbprint(pagetable, 0);
+  return kama_pgtblprint(pagetable, 0);
 }
 void
 kama_kvm_free_kernelpgtbl(pagetable_t pagetable)
