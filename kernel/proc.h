@@ -103,4 +103,11 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
+
+  //时钟
+  int kama_alarm_interval;
+  void(*kama_alarm_handler)();
+  int kama_alarm_ticks;
+  struct trapframe *kama_alarm_trapframe;
+  int kama_alarm_goingoff;
 };

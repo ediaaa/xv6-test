@@ -78,6 +78,13 @@ usertrap(void)
 
   // give up the CPU if this is a timer interrupt.
   if(which_dev == 2)
+      if(p->kama_alarm_interval != 0 && --p->kama_alarm_ticks <= 0 && p->kama_alarm_goingoff ==0)
+      {
+        p->kama_alarm_ticks = p->kama_alarm_interval;
+        *p->kama_alarm_trapframe = *p->trapframe;
+        p->trapframe->epc = (uint64)p->kama_alarm_handler;
+        p->kama_alarm_goingoff = 1;
+      }
     yield();
 
   usertrapret();
@@ -218,3 +225,19 @@ devintr()
   }
 }
 
+int kama_sigalarm(int ticks,void(*handler)())
+{
+  struct proc* p = myproc();
+  p->kama_alarm_interval = ticks;
+  p->kama_alarm_handler = handler;
+  p->kama_alarm_ticks = ticks;
+  return 0;
+}
+
+int kama_sigreturn()
+{
+  struct proc* p =myproc();
+  *p->trapframe = *p->kama_alarm_trapframe;
+  p->kama_alarm_goingoff = 0;
+  return 0;
+}
